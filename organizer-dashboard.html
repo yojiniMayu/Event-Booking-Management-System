@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizer Dashboard - StarEvents</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Warm Tones Dark Mode Theme */
+        :root {
+            --primary-bg: #2D1B1B;
+            --secondary-bg: #3D2B2B;
+            --accent-bg: #4A3A3A;
+            --warm-beige: #F5E8D8;
+            --warm-gold: #D4AF37;
+            --warm-orange: #FF8C42;
+            --warm-red: #C44536;
+            --warm-brown: #8B4513;
+            --text-primary: #F5E8D8;
+            --text-secondary: #D4AF37;
+            --border-color: #4A3A3A;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Side Navigation Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background-color: var(--secondary-bg);
+            border-right: 2px solid var(--warm-gold);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .sidebar-header h4 {
+            color: var(--warm-gold);
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            margin: 5px 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-link:hover {
+            background-color: var(--accent-bg);
+            color: var(--warm-gold);
+            border-left-color: var(--warm-gold);
+        }
+
+        .nav-link.active {
+            background-color: var(--accent-bg);
+            color: var(--warm-gold);
+            border-left-color: var(--warm-gold);
+        }
+
+        .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-section {
+            margin: 20px 0;
+        }
+
+        .nav-section-title {
+            padding: 10px 20px;
+            color: var(--warm-gold);
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 250px;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .mobile-toggle {
+                display: block;
+            }
+        }
+
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1001;
+            background-color: var(--warm-gold);
+            color: var(--primary-bg);
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .navbar {
+            background-color: var(--secondary-bg) !important;
+            border-bottom: 2px solid var(--warm-gold);
+        }
+
+        .navbar-brand, .nav-link {
+            color: var(--text-primary) !important;
+        }
+
+        .nav-link:hover {
+            color: var(--warm-gold) !important;
+        }
+
+        .card {
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .card-header {
+            background-color: var(--accent-bg);
+            border-bottom: 1px solid var(--border-color);
+            color: var(--warm-gold);
+        }
+
+        .btn-primary {
+            background-color: var(--warm-gold);
+            border-color: var(--warm-gold);
+            color: var(--primary-bg);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--warm-orange);
+            border-color: var(--warm-orange);
+        }
+
+        .btn-success {
+            background-color: var(--warm-orange);
+            border-color: var(--warm-orange);
+        }
+
+        .btn-danger {
+            background-color: var(--warm-red);
+            border-color: var(--warm-red);
+        }
+
+        .table {
+            color: var(--text-primary);
+        }
+
+        .table th {
+            background-color: var(--accent-bg);
+            border-color: var(--border-color);
+            color: var(--warm-gold);
+        }
+
+        .table td {
+            border-color: var(--border-color);
+        }
+
+        .badge {
+            background-color: var(--warm-gold);
+            color: var(--primary-bg);
+        }
+
+        .progress {
+            background-color: var(--accent-bg);
+        }
+
+        .progress-bar {
+            background-color: var(--warm-gold);
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--accent-bg) 100%);
+            border-left: 4px solid var(--warm-gold);
+        }
+
+        .quick-action-btn {
+            background: linear-gradient(135deg, var(--warm-gold) 0%, var(--warm-orange) 100%);
+            border: none;
+            color: var(--primary-bg);
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(212, 175, 55, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Side Navigation -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-star"></i> StarEvents</h4>
+            <small class="text-muted">Organizer Dashboard</small>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Dashboard</div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Overview
+                    </a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Event Management</div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-calendar-plus"></i>
+                        Create Event
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-list"></i>
+                        My Events
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-edit"></i>
+                        Event Templates
+                    </a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Analytics & Reports</div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-chart-line"></i>
+                        Event Analytics
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        Revenue Reports
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        Audience Insights
+                    </a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Marketing</div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-bullhorn"></i>
+                        Promotions
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-envelope"></i>
+                        Email Campaigns
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-share-alt"></i>
+                        Social Media
+                    </a>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Settings</div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-user-cog"></i>
+                        Profile Settings
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        Account Settings
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard Overview
+                </a>
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="#"><i class="fas fa-bell"></i> Notifications</a>
+                    <a class="nav-link" href="#"><i class="fas fa-user"></i> Profile</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid mt-4">
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calendar-alt fa-2x text-warning mb-2"></i>
+                        <h3 class="text-warning">12</h3>
+                        <p class="mb-0">Total Events</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-ticket-alt fa-2x text-success mb-2"></i>
+                        <h3 class="text-success">1,247</h3>
+                        <p class="mb-0">Tickets Sold</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-dollar-sign fa-2x text-info mb-2"></i>
+                        <h3 class="text-info">$45,230</h3>
+                        <p class="mb-0">Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                        <h3 class="text-warning">4.8</h3>
+                        <p class="mb-0">Avg Rating</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-2">
+                                <button class="btn btn-primary w-100 quick-action-btn">
+                                    <i class="fas fa-plus"></i> Create New Event
+                                </button>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <button class="btn btn-success w-100 quick-action-btn">
+                                    <i class="fas fa-list"></i> Manage Events
+                                </button>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <button class="btn btn-info w-100 quick-action-btn">
+                                    <i class="fas fa-chart-line"></i> View Analytics
+                                </button>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <button class="btn btn-warning w-100 quick-action-btn">
+                                    <i class="fas fa-file-alt"></i> Generate Reports
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Event Performance Chart -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Event Performance</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="eventPerformanceChart" height="100"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Events -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-clock"></i> Recent Events</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6>Summer Music Festival</h6>
+                            <div class="progress mb-2">
+                                <div class="progress-bar" style="width: 85%"></div>
+                            </div>
+                            <small class="text-muted">85% sold (850/1000)</small>
+                        </div>
+                        <div class="mb-3">
+                            <h6>Tech Conference 2024</h6>
+                            <div class="progress mb-2">
+                                <div class="progress-bar" style="width: 60%"></div>
+                            </div>
+                            <small class="text-muted">60% sold (300/500)</small>
+                        </div>
+                        <div class="mb-3">
+                            <h6>Art Exhibition</h6>
+                            <div class="progress mb-2">
+                                <div class="progress-bar" style="width: 40%"></div>
+                            </div>
+                            <small class="text-muted">40% sold (200/500)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Management Table -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-table"></i> Events Management</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Event Name</th>
+                                        <th>Date</th>
+                                        <th>Venue</th>
+                                        <th>Tickets Sold</th>
+                                        <th>Revenue</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Summer Music Festival</td>
+                                        <td>2024-07-15</td>
+                                        <td>Central Park</td>
+                                        <td>850/1000</td>
+                                        <td>$25,500</td>
+                                        <td><span class="badge bg-success">Active</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary">Edit</button>
+                                            <button class="btn btn-sm btn-info">View</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Tech Conference 2024</td>
+                                        <td>2024-08-20</td>
+                                        <td>Convention Center</td>
+                                        <td>300/500</td>
+                                        <td>$15,000</td>
+                                        <td><span class="badge bg-warning">Draft</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary">Edit</button>
+                                            <button class="btn btn-sm btn-success">Publish</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Art Exhibition</td>
+                                        <td>2024-09-10</td>
+                                        <td>Gallery Downtown</td>
+                                        <td>200/500</td>
+                                        <td>$4,000</td>
+                                        <td><span class="badge bg-info">Published</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary">Edit</button>
+                                            <button class="btn btn-sm btn-info">View</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sidebar Toggle Function
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('show');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const mobileToggle = document.querySelector('.mobile-toggle');
+            
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(event.target) && !mobileToggle.contains(event.target)) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            const sidebar = document.getElementById('sidebar');
+            if (window.innerWidth > 768) {
+                sidebar.classList.remove('show');
+            }
+        });
+
+        // Sidebar Navigation Active State
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Show demo alert
+                const linkText = this.textContent.trim();
+                alert(`Navigating to: ${linkText}\n\nThis is a frontend demonstration. In a real application, this would navigate to the corresponding page.`);
+            });
+        });
+
+        // Event Performance Chart
+        const ctx = document.getElementById('eventPerformanceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Events Created',
+                    data: [2, 3, 1, 4, 2, 3],
+                    backgroundColor: '#D4AF37',
+                    borderColor: '#FF8C42',
+                    borderWidth: 1
+                }, {
+                    label: 'Tickets Sold',
+                    data: [150, 200, 100, 300, 180, 250],
+                    backgroundColor: '#FF8C42',
+                    borderColor: '#C44536',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#F5E8D8'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#F5E8D8'
+                        },
+                        grid: {
+                            color: '#4A3A3A'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#F5E8D8'
+                        },
+                        grid: {
+                            color: '#4A3A3A'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Add some interactivity
+        document.querySelectorAll('.quick-action-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const action = this.textContent.trim();
+                alert(`Action: ${action}\n\nThis is a frontend demonstration. In a real application, this would trigger the corresponding functionality.`);
+            });
+        });
+
+        // Table row click handlers
+        document.querySelectorAll('table tbody tr').forEach(row => {
+            row.addEventListener('click', function() {
+                const eventName = this.cells[0].textContent;
+                alert(`Event Details: ${eventName}\n\nThis would open detailed event management in a real application.`);
+            });
+        });
+    </script>
+</body>
+</html>
